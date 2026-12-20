@@ -24,11 +24,38 @@ in quel caso vale circa √3 volte I1 e I3).
 
 | Cartella | Cosa contiene |
 |---|---|
+| `docs/` | **Web app** da usare nel browser (pubblicata con GitHub Pages), installabile e utilizzabile offline |
 | `desktop/` | Programma per **Windows e Linux** (Python, interfaccia scura) e i file di avvio |
 | `desktop/classica/` | Versione precedente con interfaccia tkinter (stessa logica di calcolo) |
 | `android/release/` | **App Android** pronta da installare (`VerificaTA-CCI.apk`) |
 | `android/app/` | Sorgenti dell'app Android (WebView con interfaccia e logica in `assets/`) |
 | `android/build.sh` | Compilazione dell'APK senza Gradle (aapt2 + javac + d8 + apksigner) |
+
+## Web app (browser, PC e telefono)
+
+Indirizzo: **https://diegofreschi-ops.github.io/verifica-ta-cci/**
+(attivo quando il repository è pubblico e GitHub Pages è attivato su `main` → cartella `/docs`).
+
+- Funziona in qualsiasi browser recente, su PC, tablet e telefono. Il calcolo avviene
+  tutto nel browser: i dati inseriti **non vengono inviati a nessun server**.
+- **Tema scuro / chiaro** con il pulsante in alto a destra (la scelta viene ricordata).
+- **Storico verifiche**: dopo il calcolo, *Salva nello storico* registra impianto, POD,
+  tecnico, note, valori ed esito. Lo storico si può cercare, riaprire (i valori tornano
+  nel modulo e la verifica viene ricalcolata), eliminare, **esportare e importare** in JSON.
+  ⚠ Lo storico resta **solo nel browser del dispositivo** in cui è stato salvato:
+  usare *Esporta* per un backup o per passarlo a un collega o su un altro dispositivo.
+- **Verbale PDF / stampa**: genera un verbale A4 con dati della verifica, misure,
+  grandezze calcolate, esito, controlli, cause (con la procedura di correzione completa
+  per la più probabile) e spazio per la firma. Per il PDF scegliere *Salva come PDF*
+  nella finestra di stampa.
+- **Installabile e offline**: dal browser (pulsante *Installa* o menu → *Installa app* /
+  *Aggiungi a schermata Home*) diventa un'app con icona propria; dopo la prima apertura
+  funziona anche senza rete.
+- Il sito è pubblico: chiunque abbia il link può usarlo (non contiene dati riservati).
+- Quando si pubblica una nuova versione, aumentare `VERSIONE` in `docs/sw.js`.
+
+Per provarla in locale: `cd docs && python3 -m http.server 8000` e aprire
+http://localhost:8000.
 
 ## Desktop (Windows e Linux)
 

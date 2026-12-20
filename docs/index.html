@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Verifica TA · CCI</title>
+<meta name="description" content="Verifica del collegamento dell'analizzatore di rete al punto di consegna (CCI): congruenza P/Q con V/I, diagnosi degli errori di cablaggio dei TA e istruzioni di correzione.">
+<meta name="theme-color" content="#0a0e16" id="metaTheme">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="app.css">
+<script>
+  // tema prima del rendering, per evitare lampeggi
+  (function(){
+    var t = null; try { t = localStorage.getItem("vta.tema"); } catch(e) {}
+    if (!t) t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", t);
+  })();
+</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg></div>
+    <div class="titoli"><h1>Verifica TA · CCI</h1><div class="sub">Collegamento dell'analizzatore al punto di consegna</div></div>
+    <div class="azioni">
+      <span class="badge">Convenzione CCI: <b>P &gt; 0 immissione</b> · P &lt; 0 prelievo</span>
+      <button class="icobtn" id="btnStorico" title="Storico verifiche"><svg viewBox="0 0 24 24"><path d="M12 8v4l3 2M3 12a9 9 0 1 0 3-6.7M3 4v4h4"/></svg><span>Storico</span><i class="cnt" id="cntStorico"></i></button>
+      <button class="icobtn" id="btnInstalla" title="Installa l'app" hidden><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/></svg><span>Installa</span></button>
+      <button class="icobtn" id="btnTema" title="Tema chiaro / scuro"><svg viewBox="0 0 24 24" class="ico-sole"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg viewBox="0 0 24 24" class="ico-luna"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+    </div>
+  </header>
+
+  <main class="app">
+    <div class="colin">
+      <section class="card">
+        <h2>Dati della verifica <span class="opz">per verbale e storico · facoltativi</span></h2>
+        <div class="grid2">
+          <div class="fld span2"><label for="impianto">Impianto</label><div class="inp txt"><input id="impianto" placeholder="Nome impianto / cliente" autocomplete="off"></div></div>
+          <div class="fld"><label for="pod">POD / codice</label><div class="inp txt"><input id="pod" placeholder="IT001E…" autocomplete="off"></div></div>
+          <div class="fld"><label for="tecnico">Tecnico</label><div class="inp txt"><input id="tecnico" placeholder="Nome e cognome"></div></div>
+          <div class="fld span2"><label for="note">Note</label><div class="inp txt"><input id="note" placeholder="Es. prima della correzione, analizzatore modello…" autocomplete="off"></div></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Potenze misurate</h2>
+        <div class="grid2">
+          <div class="fld"><label for="P">Potenza attiva P</label>
+            <div class="inp"><button class="pm" data-for="P" title="Cambia segno" type="button">±</button><input id="P" inputmode="decimal" placeholder="0" autocomplete="off"><span class="um">kW</span></div></div>
+          <div class="fld"><label for="Q">Potenza reattiva Q</label>
+            <div class="inp"><button class="pm" data-for="Q" title="Cambia segno" type="button">±</button><input id="Q" inputmode="decimal" placeholder="0" autocomplete="off"><span class="um">kvar</span></div></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Tensioni concatenate</h2>
+        <div class="grid3">
+          <div class="fld"><label for="V12">V12</label><div class="inp"><input id="V12" inputmode="decimal" placeholder="0" autocomplete="off"><span class="um">V</span></div></div>
+          <div class="fld"><label for="V23">V23</label><div class="inp"><input id="V23" inputmode="decimal" placeholder="0" autocomplete="off"><span class="um">V</span></div></div>
+          <div class="fld"><label for="V31">V31</label><div class="inp"><input id="V31" inputmode="decimal" placeholder="0" autocomplete="off"><span class="um">V</span></div></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Correnti di fase</h2>
+        <div class="grid3">
+          <div class="fld"><label for="I1">I1</label><div class="inp"><input id="I1" inputmode="decimal" placeholder="0" autocomplete="off"><span class="um">A</span></div></div>
+          <div class="fld"><label for="I2" id="lblI2">I2</label><div class="inp"><input id="I2" inputmode="decimal" placeholder="0" autocomplete="off"><span class="um">A</span></div></div>
+          <div class="fld"><label for="I3">I3</label><div class="inp"><input id="I3" inputmode="decimal" placeholder="0" autocomplete="off"><span class="um">A</span></div></div>
+        </div>
+        <div class="hint" id="hintAron" hidden>Aron: I2 è quella calcolata dall'analizzatore, facoltativa (lascia vuoto se non disponibile). Con un TA a polarità invertita vale ≈ 1,73 × I1.</div>
+      </section>
+
+      <section class="card">
+        <h2>Configurazione</h2>
+        <div class="lab first">Inserzione</div>
+        <div class="seg" id="segIns"><button type="button" data-v="3TA" class="on">3 TA</button><button type="button" data-v="ARON">Aron · 2 TA (L1, L3)</button></div>
+        <div class="lab">Flusso atteso durante la misura</div>
+        <div class="seg" id="segFlusso"><button type="button" data-v="immissione" class="on">Immissione</button><button type="button" data-v="prelievo">Prelievo</button><button type="button" data-v="entrambi">Non noto</button></div>
+        <div class="grid2 mt">
+          <div class="fld"><label for="cosmin">cosφ minimo plausibile</label><div class="inp"><input id="cosmin" inputmode="decimal" value="0,70"></div></div>
+          <div class="fld"><label for="tol">Tolleranza</label><div class="inp"><input id="tol" inputmode="decimal" value="10"><span class="um">%</span></div></div>
+        </div>
+      </section>
+
+      <div class="err-msg" id="errMsg" role="alert"></div>
+      <button class="go" id="btnCalc" type="button">CALCOLA<small>oppure premi Invio</small></button>
+      <div class="row">
+        <button class="ghost" id="btnEx" type="button">Esempio</button>
+        <button class="ghost" id="btnClr" type="button">Nuova verifica</button>
+      </div>
+    </div>
+
+    <div class="colres">
+      <div class="empty" id="empty"><div><div class="big">⚡</div>Inserisci i valori letti sull'analizzatore<br>e premi <b>CALCOLA</b></div></div>
+      <div id="res" hidden>
+        <div class="verdict" id="verdict"><div class="ic" id="vIc"></div><div><b id="vTit"></b><span id="vSub"></span></div></div>
+        <div class="resbar">
+          <button class="ghost" id="btnSalva" type="button"><svg viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5zM8 3v6h8V3M8 21v-7h8v7"/></svg>Salva nello storico</button>
+          <button class="ghost" id="btnStampa" type="button"><svg viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M7 14h10v7H7z"/></svg>Verbale PDF / stampa</button>
+        </div>
+        <section class="card">
+          <h2>Grandezze</h2>
+          <div class="kpis">
+            <div class="kpi big"><div class="k">Potenza ideale a cosφ = 1 &nbsp;(√3 · V · I)</div><div class="v" id="kIdeal"></div><div class="d" id="kIdealD"></div></div>
+            <div class="kpi"><div class="k">S misurata √(P²+Q²)</div><div class="v" id="kS"></div><div class="d" id="kSD"></div></div>
+            <div class="kpi"><div class="k">cosφ misurato</div><div class="v" id="kPf"></div><div class="d" id="kPfD"></div></div>
+            <div class="kpi"><div class="k">S mis. / S calc. <span class="tag">atteso ≈ 1</span></div><div class="v" id="kR"></div><div class="bar"><i id="kRbar"></i></div></div>
+          </div>
+        </section>
+        <div class="cols">
+          <section class="card"><h2>Controlli preliminari</h2><div id="ctrl"></div></section>
+          <section class="card"><h2 id="causeTit">Possibili cause</h2><div id="cause"></div></section>
+        </div>
+        <p class="note">Diagnosi basata sui totali di P e Q con carico circa equilibrato: con carichi molto squilibrati o distorti il risultato è indicativo. Per conferma usare P/Q per fase e il diagramma vettoriale dell'analizzatore.</p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="piede">Verifica TA · CCI — strumento di supporto per tecnici; le verifiche salvate restano solo in questo browser. <span id="statoOffline"></span></footer>
+
+  <!-- finestra dettaglio causa -->
+  <div class="ov" id="ov"></div>
+  <div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="mTit">
+    <div class="hd"><div class="n" id="mN">1</div><h3 id="mTit"></h3><button class="x" id="mX" title="Chiudi (Esc)" type="button">✕</button></div>
+    <div class="bd" id="mBd"></div>
+  </div>
+
+  <!-- pannello storico -->
+  <div class="dlg wide" id="dlgSt" role="dialog" aria-modal="true" aria-labelledby="stTit">
+    <div class="hd"><div class="n"><svg viewBox="0 0 24 24"><path d="M12 8v4l3 2M3 12a9 9 0 1 0 3-6.7M3 4v4h4"/></svg></div><h3 id="stTit">Storico verifiche</h3><button class="x" id="stX" title="Chiudi (Esc)" type="button">✕</button></div>
+    <div class="bd">
+      <div class="sttools">
+        <div class="inp txt cerca"><input id="stCerca" placeholder="Cerca impianto, POD, tecnico, note…" autocomplete="off"></div>
+        <button class="ghost small" id="stEsporta" type="button" title="Scarica lo storico in un file (backup o trasferimento su un altro dispositivo)">Esporta</button>
+        <label class="ghost small" title="Carica uno storico esportato in precedenza">Importa<input type="file" id="stImporta" accept=".json,application/json" hidden></label>
+      </div>
+      <div id="stLista"></div>
+      <p class="note">Lo storico è salvato solo in questo browser su questo dispositivo: usa <b>Esporta</b> per fare un backup o per trasferirlo su un altro PC o telefono.</p>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <!-- verbale di stampa (visibile solo in stampa) -->
+  <div id="verbale" class="verbale" aria-hidden="true"></div>
+
+  <script src="logic.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
