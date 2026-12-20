@@ -199,6 +199,7 @@ h1{font-size:21px;margin:0;letter-spacing:.2px}
 /* ---------- storico ---------- */
 .sttools{display:flex;gap:8px;margin:14px 0 12px;flex-wrap:wrap}
 .sttools .cerca{flex:1;min-width:200px}
+@media (max-width:560px){.sttools .cerca{flex-basis:100%}.sttools > :not(.cerca){flex:1;text-align:center;justify-content:center}}
 .stvuoto{color:var(--mut);text-align:center;padding:30px 10px;border:1px dashed var(--line2);border-radius:14px}
 .stgrp{margin:14px 2px 6px;font-size:12px;font-weight:600;color:var(--mut)}
 .stitem{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--bg2);border:1px solid var(--line);

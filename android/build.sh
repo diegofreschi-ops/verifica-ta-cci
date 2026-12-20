@@ -12,10 +12,15 @@ PASS="${KS_PASS:?imposta KS_PASS con la password della chiave di firma}"
 BT="$SDK/build-tools/34.0.0"; JAR="$SDK/platforms/android-34/android.jar"
 APP=app; OUT=build; rm -rf "$OUT"; mkdir -p "$OUT/gen" "$OUT/classes" "$OUT/dex"
 
+# L'interfaccia è la stessa della web app: copia i file da ../docs negli assets
+rm -rf "$APP/assets"; mkdir -p "$APP/assets/icons"
+cp ../docs/index.html ../docs/app.css ../docs/app.js ../docs/logic.js "$APP/assets/"
+cp ../docs/icons/favicon.svg "$APP/assets/icons/"
+
 "$BT/aapt2" compile --dir "$APP/res" -o "$OUT/res.zip"
 "$BT/aapt2" link -o "$OUT/base.apk" -I "$JAR" --manifest "$APP/AndroidManifest.xml" \
   -A "$APP/assets" --java "$OUT/gen" "$OUT/res.zip" \
-  --min-sdk-version 21 --target-sdk-version 34 --version-code 2 --version-name 1.1
+  --min-sdk-version 21 --target-sdk-version 34 --version-code 3 --version-name 1.2
 javac -nowarn -source 8 -target 8 -bootclasspath "$JAR" -d "$OUT/classes" \
   $(find "$APP/src" "$OUT/gen" -name '*.java') 2>&1 | grep -v "warning" || true
 "$BT/d8" --min-api 21 --lib "$JAR" --output "$OUT/dex" $(find "$OUT/classes" -name '*.class')

@@ -28,7 +28,7 @@ in quel caso vale circa √3 volte I1 e I3).
 | `desktop/` | Programma per **Windows e Linux** (Python, interfaccia scura) e i file di avvio |
 | `desktop/classica/` | Versione precedente con interfaccia tkinter (stessa logica di calcolo) |
 | `android/release/` | **App Android** pronta da installare (`VerificaTA-CCI.apk`) |
-| `android/app/` | Sorgenti dell'app Android (WebView con interfaccia e logica in `assets/`) |
+| `android/app/` | Sorgenti dell'app Android (WebView; `assets/` è copiato da `docs/` da `build.sh`) |
 | `android/build.sh` | Compilazione dell'APK senza Gradle (aapt2 + javac + d8 + apksigner) |
 
 ## Web app (browser, PC e telefono)
@@ -85,6 +85,17 @@ Opzioni dello script Python: `--browser` (apre nel browser predefinito),
 
 Installare `android/release/VerificaTA-CCI.apk` sul telefono (Android 5.0 o successivo),
 consentendo l'installazione da origini sconosciute. Funziona offline.
+La versione 1.2 si installa sopra la 1.1 senza disinstallarla.
+
+Dalla versione 1.2 l'app ha la **stessa interfaccia e le stesse funzioni della web app**
+(storico verifiche con ricerca, esportazione e importazione, tema chiaro/scuro, verbale):
+- **Verbale PDF / stampa** apre la stampa di Android: scegliere *Salva come PDF* o una stampante;
+- **Esporta** chiede dove salvare il file JSON (Download, Drive…); **Importa** apre la scelta del file;
+- il tasto **Indietro** chiude prima la finestra aperta (dettaglio causa, storico);
+- lo storico resta nell'app (si perde disinstallandola: esportarlo prima).
+
+L'interfaccia non è duplicata: `build.sh` copia i file da `docs/` in `android/app/assets/`
+a ogni compilazione, quindi basta modificare la web app e ricompilare.
 
 Per ricompilare:
 

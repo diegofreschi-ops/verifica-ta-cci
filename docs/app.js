@@ -2,6 +2,7 @@
 (function () {
   "use strict";
   const $ = (id) => document.getElementById(id);
+  const NATIVO = window.AndroidApp || null;   // presente solo dentro l'app Android
   const NUM = ["P", "Q", "V12", "V23", "V31", "I1", "I2", "I3", "cosmin", "tol"];
   const ANAG = ["impianto", "pod", "tecnico", "note"];
   const K_BOZZA = "vta.bozza", K_STORICO = "vta.storico", K_TEMA = "vta.tema";
@@ -27,6 +28,7 @@
   function applicaTema(t) {
     document.documentElement.setAttribute("data-theme", t);
     $("metaTheme").setAttribute("content", t === "light" ? "#eef2f8" : "#0a0e16");
+    if (NATIVO) try { NATIVO.tema(t); } catch (e) {}
   }
   $("btnTema").addEventListener("click", () => {
     const t = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
@@ -168,14 +170,16 @@
   function apri(id) {
     if (aperta && aperta !== id) $(aperta).classList.remove("on");
     aperta = id; $("ov").classList.add("on"); $(id).classList.add("on");
-    try { history.pushState({ dlg: id }, ""); } catch (e) {}
+    if (!NATIVO) try { history.pushState({ dlg: id }, ""); } catch (e) {}
   }
   function chiudi(daBack) {
     if (!aperta) return;
     $(aperta).classList.remove("on"); $("ov").classList.remove("on"); aperta = null;
-    if (!daBack) { try { history.back(); } catch (e) {} }
+    if (!daBack && !NATIVO) { try { history.back(); } catch (e) {} }
   }
   window.addEventListener("popstate", () => chiudi(true));
+  // tasto Indietro di Android: true se ha chiuso una finestra
+  window.vtaIndietro = () => { if (!aperta) return false; chiudi(true); return true; };
   $("ov").addEventListener("click", () => chiudi(false));
   $("mX").addEventListener("click", () => chiudi(false));
   $("stX").addEventListener("click", () => chiudi(false));
@@ -286,10 +290,13 @@
   $("stEsporta").addEventListener("click", () => {
     const s = storico();
     if (!s.length) { toast("Lo storico è vuoto"); return; }
-    const blob = new Blob([JSON.stringify({ app: "verifica-ta-cci", versione: 1, esportato: new Date().toISOString(), verifiche: s }, null, 1)], { type: "application/json" });
+    const testo = JSON.stringify({ app: "verifica-ta-cci", versione: 1, esportato: new Date().toISOString(), verifiche: s }, null, 1);
+    const nome = `storico-verifiche-ta-${new Date().toISOString().slice(0, 10)}.json`;
+    if (NATIVO) { NATIVO.salvaFile(nome, testo); return; }   // l'app chiede dove salvare
+    const blob = new Blob([testo], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = `storico-verifiche-ta-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = nome;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   });
@@ -368,6 +375,7 @@
     document.title = `Verbale verifica TA${f.impianto ? " - " + f.impianto : ""} - ${new Date(ultimo.ts).toISOString().slice(0, 10)}`;
     const ripristina = () => { document.title = titoloPrima; window.removeEventListener("afterprint", ripristina); };
     window.addEventListener("afterprint", ripristina);
+    if (NATIVO) { setTimeout(() => { NATIVO.stampa(document.title); ripristina(); }, 30); return; }
     setTimeout(() => window.print(), 30);
   }
   $("btnStampa").addEventListener("click", stampa);
@@ -405,6 +413,13 @@
   }
 
   // ------------------------------------------------------------------ avvio
+  window.vtaToast = toast;                    // usato dall'app Android (esito salvataggi)
+  if (NATIVO) {                               // testi adatti all'app
+    document.querySelectorAll(".piede, #dlgSt .note, #dlgSt .hint, #dlgSt p").forEach((el) => {
+      el.innerHTML = el.innerHTML.replace("solo in questo browser su questo dispositivo", "solo in questa app su questo telefono")
+                                 .replace("solo in questo browser", "solo in questa app");
+    });
+  }
   const bozza = lsGet(K_BOZZA, null);
   if (bozza) scriviModulo(bozza); else aggIns();
   aggContatore();
