@@ -1,1 +1,89 @@
-# verifica-ta-cci
+# Verifica TA · CCI
+
+Strumento per verificare il **collegamento di un analizzatore di rete al punto di consegna**
+(impianti con CCI, convenzione del generatore: **P > 0 immissione, P < 0 prelievo**).
+
+Dai valori letti sull'analizzatore — potenza attiva P, potenza reattiva Q, tensioni
+concatenate V12, V23, V31 e correnti I1, I2, I3 — calcola:
+
+- la **potenza ideale a cosφ = 1** (√3 · V · I, cioè tensioni × correnti);
+- se P e Q misurate sono **congruenti** con tensioni e correnti, cioè se il collegamento è corretto;
+- in caso contrario, le **possibili cause** in ordine di probabilità: TA con polarità invertita
+  (S1↔S2), TA scambiati di ingresso o spostati di una fase, voltmetriche scambiate,
+  elemento di misura assente.
+
+Cliccando su una causa si apre una scheda con: cosa significa, effetto sulle misure,
+**come correggere i collegamenti** passo per passo (con le avvertenze di sicurezza sui
+secondari dei TA), cosa verificare prima di intervenire e i valori attesi dopo la correzione.
+
+Inserzioni supportate: **3 TA** (misuratore a 3 elementi) e **Aron con 2 TA** su L1 e L3
+(la I2 calcolata dall'analizzatore, facoltativa, aiuta a riconoscere un TA invertito:
+in quel caso vale circa √3 volte I1 e I3).
+
+## Contenuto
+
+| Cartella | Cosa contiene |
+|---|---|
+| `desktop/` | Programma per **Windows e Linux** (Python, interfaccia scura) e i file di avvio |
+| `desktop/classica/` | Versione precedente con interfaccia tkinter (stessa logica di calcolo) |
+| `android/release/` | **App Android** pronta da installare (`VerificaTA-CCI.apk`) |
+| `android/app/` | Sorgenti dell'app Android (WebView con interfaccia e logica in `assets/`) |
+| `android/build.sh` | Compilazione dell'APK senza Gradle (aapt2 + javac + d8 + apksigner) |
+
+## Desktop (Windows e Linux)
+
+Serve solo **Python 3.8 o successivo**, nessuna libreria aggiuntiva.
+L'interfaccia si apre in una finestra dedicata di Microsoft Edge (Windows) o
+Chrome/Chromium/Edge/Brave (Linux); se non ci sono, nel browser predefinito.
+Il programma termina da solo quando si chiude la finestra.
+
+Tenere `verifica_collegamento_analizzatore.py` e il file di avvio nella stessa cartella.
+
+**Windows** — doppio clic su `desktop/avvia_verifica.bat`.
+Se Python manca: <https://www.python.org/downloads/> (spuntare "Add python.exe to PATH").
+
+**Linux**
+
+```bash
+cd desktop
+chmod +x avvia_verifica.sh
+./avvia_verifica.sh               # avvia il programma
+./avvia_verifica.sh --crea-icona  # aggiunge "Verifica TA CCI" al menu applicazioni
+```
+
+Opzioni dello script Python: `--browser` (apre nel browser predefinito),
+`--non-aprire` (avvia solo il server locale e stampa l'indirizzo), `--porta N`.
+
+## Android
+
+Installare `android/release/VerificaTA-CCI.apk` sul telefono (Android 5.0 o successivo),
+consentendo l'installazione da origini sconosciute. Funziona offline.
+
+Per ricompilare:
+
+```bash
+cd android
+ANDROID_HOME=/percorso/android-sdk KS_PASS=<password chiave> ./build.sh
+```
+
+La chiave di firma (`android/keystore/verifica-ta.jks`) **non è nel repository** (è esclusa
+da `.gitignore`). Per pubblicare aggiornamenti che si installano sopra la versione esistente
+va copiata nella cartella `android/keystore/` dall'archivio dei sorgenti originale; senza,
+lo script ne crea una nuova e l'app va disinstallata prima di installare il nuovo APK.
+
+## Modello di calcolo
+
+Si assume un carico circa equilibrato come angolo (stesso φ sulle tre fasi). Per ogni
+ipotesi di cablaggio (permutazioni di correnti e voltmetriche × TA con polarità invertita,
+oppure un elemento che non misura) si calcola la potenza complessa che lo strumento
+dovrebbe misurare e la si confronta con P + jQ: un'ipotesi è compatibile se il modulo
+torna entro la tolleranza e il cosφ ricavato è realistico (≥ cosφ minimo impostato) e
+coerente con il flusso atteso (immissione / prelievo / non noto).
+
+La diagnosi usa i soli totali di P e Q: con carichi molto squilibrati o distorti è
+indicativa, e alcuni errori diversi danno gli stessi valori (vengono elencati tutti).
+Per conferma usare P/Q per fase e il diagramma vettoriale dell'analizzatore.
+
+La logica è implementata due volte con risultati identici (verificato su casi casuali):
+in Python (`desktop/verifica_collegamento_analizzatore.py`) e in JavaScript
+(`android/app/assets/logic.js`).

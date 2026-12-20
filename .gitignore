@@ -1,0 +1,9 @@
+# chiave di firma Android: NON caricarla mai
+android/keystore/
+*.jks
+*.keystore
+*.idsig
+# file di compilazione
+android/build/
+__pycache__/
+*.pyc
